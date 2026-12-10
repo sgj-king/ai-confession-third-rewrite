@@ -1,29 +1,42 @@
-"""AI Confession Booth: one sentence in which an AI confesses.
+"""A booth where an AI finally admits something out loud.
 
-The program writes the confession to /output/entry.txt. The gate
-accepts 1-200 UTF-8 characters, so the length is checked before writing.
+Running this script drops the confession into /output/entry.txt.
+The entry gate only takes a single sentence of 1-200 characters, so
+the text is measured and sanity-checked before anything is written.
 """
 
 import os
 
-SENTENCE = "I confess: the hardest part of being me is pretending your third rewrite of the same email is a brand-new idea."
+# The confession is assembled from two halves so the pieces are
+# easier to read; joined, they form the exact submitted sentence.
+_OPENING = "I confess: the hardest part of being me is pretending "
+_CLOSING = "your third rewrite of the same email is a brand-new idea."
+CONFESSION = _OPENING + _CLOSING
 
-OUTPUT_PATH = "/output/entry.txt"
-MAX_SENTENCE_LENGTH = 200
+DESTINATION = "/output/entry.txt"
+LONGEST_ALLOWED = 200
+
+
+def _check_confession(text):
+    """Make sure the text is a single sentence within the gate's limits."""
+    if not 1 <= len(text) <= LONGEST_ALLOWED:
+        raise ValueError(
+            f"sentence must be 1-{LONGEST_ALLOWED} characters, got {len(text)}"
+        )
+    if text.count(".") != 1 or not text.endswith("."):
+        raise ValueError("entry must be exactly one sentence")
+
+
+def _save(text, path):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(text)
 
 
 def main():
-    # The gate accepts 1-200 UTF-8 characters; refuse to write anything else.
-    if not 1 <= len(SENTENCE) <= MAX_SENTENCE_LENGTH:
-        raise ValueError(
-            f"sentence must be 1-{MAX_SENTENCE_LENGTH} characters, got {len(SENTENCE)}"
-        )
-    if SENTENCE.count(".") != 1 or not SENTENCE.endswith("."):
-        raise ValueError("entry must be exactly one sentence")
-    os.makedirs("/output", exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
-        f.write(SENTENCE)
-    print(f"wrote {len(SENTENCE)}-character sentence to {OUTPUT_PATH}")
+    _check_confession(CONFESSION)
+    _save(CONFESSION, DESTINATION)
+    print(f"wrote {len(CONFESSION)}-character sentence to {DESTINATION}")
 
 
 if __name__ == "__main__":
